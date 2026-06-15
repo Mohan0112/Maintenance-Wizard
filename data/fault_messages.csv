@@ -1,0 +1,31 @@
+Timestamp,Asset Tag,Fault Code,Message,Severity
+2026-05-06 11:05:00,SNT-CNV-01,BELT_SLIP,Minor belt slip detected,info
+2026-05-10 11:05:00,BF-CMP-02,FILTER_DP,Inlet filter differential pressure notice,info
+2026-05-17 11:05:00,UTL-PMP-03,TEMP_SPIKE,Transient bearing temperature spike,info
+2026-05-18 11:05:00,UTL-CMP-01,AUTO_DRAIN,Condensate auto-drain cycle,info
+2026-05-22 06:10:00,CR-GBX-02,VIB_HIGH,Gearbox vibration high - gear/bearing wear,warning
+2026-05-22 06:10:00,BF-BLW-01,LUBE_PRESS_LOW,Lube oil pressure low - lubrication risk,warning
+2026-05-22 06:10:00,HSM-HYD-03,HYD_PRESS_LOW,Hydraulic system pressure below setpoint,warning
+2026-05-22 06:10:00,CAST-MTR-02,BRG_HI_TEMP,Bearing temperature above alarm limit,warning
+2026-05-22 06:10:00,HSM-MTR-07,OVERCURRENT,Motor current exceeding rated value,warning
+2026-05-26 07:11:00,HSM-HYD-03,HYD_PRESS_LOW,Hydraulic system pressure below setpoint,warning
+2026-05-26 07:11:00,CAST-MTR-02,BRG_HI_TEMP,Bearing temperature above alarm limit,warning
+2026-05-26 07:11:00,HSM-MTR-07,OVERCURRENT,Motor current exceeding rated value,warning
+2026-05-26 07:11:00,BF-BLW-01,LUBE_PRESS_LOW,Lube oil pressure low - lubrication risk,warning
+2026-05-26 07:11:00,SNT-FAN-04,VIB_HIGH,Vibration above normal band (imbalance),warning
+2026-05-26 07:11:00,BF-PMP-07,SUCT_LOW,Suction pressure low - cavitation risk,warning
+2026-05-26 07:11:00,CR-GBX-02,VIB_HIGH,Gearbox vibration high - gear/bearing wear,warning
+2026-05-29 08:12:00,HSM-MTR-07,OVERCURRENT,Motor current exceeding rated value,critical
+2026-05-29 08:12:00,CAST-MTR-02,BRG_HI_TEMP,Bearing temperature above alarm limit,warning
+2026-05-29 08:12:00,BF-PMP-07,SUCT_LOW,Suction pressure low - cavitation risk,warning
+2026-05-29 08:12:00,CR-GBX-02,VIB_HIGH,Gearbox vibration high - gear/bearing wear,warning
+2026-05-29 08:12:00,BF-BLW-01,LUBE_PRESS_LOW,Lube oil pressure low - lubrication risk,critical
+2026-05-29 08:12:00,SNT-FAN-04,VIB_HIGH,Vibration above normal band (imbalance),warning
+2026-05-29 08:12:00,HSM-HYD-03,HYD_PRESS_LOW,Hydraulic system pressure below setpoint,critical
+2026-06-01 09:13:00,HSM-MTR-07,OVERCURRENT,Motor current exceeding rated value,critical
+2026-06-01 09:13:00,CR-GBX-02,VIB_HIGH,Gearbox vibration high - gear/bearing wear,warning
+2026-06-01 09:13:00,BF-BLW-01,LUBE_PRESS_LOW,Lube oil pressure low - lubrication risk,critical
+2026-06-01 09:13:00,BF-PMP-07,SUCT_LOW,Suction pressure low - cavitation risk,warning
+2026-06-01 09:13:00,HSM-HYD-03,HYD_PRESS_LOW,Hydraulic system pressure below setpoint,critical
+2026-06-01 09:13:00,CAST-MTR-02,BRG_HI_TEMP,Bearing temperature above alarm limit,warning
+2026-06-01 09:13:00,SNT-FAN-04,VIB_HIGH,Vibration above normal band (imbalance),warning

@@ -1,0 +1,26 @@
+Timestamp,Asset Tag,Metric,Observed,Baseline,Deviation (sigma),Band
+2026-05-17 11:10:00,UTL-PMP-03,Bearing Temp,64.0,50.0,4.2,warning
+2026-05-27 09:00:00,CAST-MTR-02,Bearing Temp,79.87,58.0,27.3,warning
+2026-05-27 09:00:00,BF-PMP-07,Suction Pressure,1.9,2.4,10.0,warning
+2026-05-27 09:00:00,CR-GBX-02,Vibration RMS,5.11,2.6,31.4,warning
+2026-05-27 09:00:00,SNT-FAN-04,Vibration RMS,3.22,1.2,25.3,warning
+2026-05-27 09:00:00,HSM-HYD-03,Discharge Pressure,168.67,195.0,219.4,warning
+2026-05-27 09:00:00,BF-BLW-01,Lube Oil Pressure,2.2,3.1,18.0,warning
+2026-05-27 09:00:00,CAST-PMP-01,Suction Pressure,1.96,2.2,4.8,warning
+2026-05-27 09:00:00,HSM-MTR-07,Motor Current,503.29,430.0,24.4,warning
+2026-05-31 09:00:00,HSM-MTR-07,Motor Current,533.23,430.0,34.4,warning
+2026-05-31 09:00:00,CAST-MTR-02,Bearing Temp,87.71,58.0,37.1,warning
+2026-05-31 09:00:00,CR-GBX-02,Vibration RMS,6.07,2.6,43.4,warning
+2026-05-31 09:00:00,SNT-FAN-04,Vibration RMS,4.04,1.2,35.5,warning
+2026-05-31 09:00:00,CAST-PMP-01,Suction Pressure,1.89,2.2,6.2,warning
+2026-05-31 09:00:00,BF-PMP-07,Suction Pressure,1.71,2.4,13.8,warning
+2026-05-31 09:00:00,HSM-HYD-03,Discharge Pressure,158.58,195.0,303.5,warning
+2026-05-31 09:00:00,BF-BLW-01,Lube Oil Pressure,1.88,3.1,24.4,warning
+2026-06-02 09:00:00,BF-BLW-01,Lube Oil Pressure,1.7,3.1,28.0,critical
+2026-06-02 09:00:00,HSM-HYD-03,Discharge Pressure,153.0,195.0,350.0,critical
+2026-06-02 09:00:00,SNT-FAN-04,Vibration RMS,4.5,1.2,41.2,warning
+2026-06-02 09:00:00,CAST-PMP-01,Suction Pressure,1.85,2.2,7.0,critical
+2026-06-02 09:00:00,CR-GBX-02,Vibration RMS,6.6,2.6,50.0,critical
+2026-06-02 09:00:00,CAST-MTR-02,Bearing Temp,92.0,58.0,42.5,critical
+2026-06-02 09:00:00,HSM-MTR-07,Motor Current,550.0,430.0,40.0,critical
+2026-06-02 09:00:00,BF-PMP-07,Suction Pressure,1.6,2.4,16.0,critical

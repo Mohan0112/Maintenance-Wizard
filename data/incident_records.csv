@@ -1,0 +1,9 @@
+Incident ID,Date,Asset Tag,Description,Downtime (hrs),Resolution
+INC-1007,2025-11-14,CAST-MTR-02,"Bearing seizure, motor tripped",9.5,Bearing + grease replaced
+INC-1011,2025-12-02,BF-BLW-01,"Lube pump fault, blower stopped",6.0,Lube pump rebuilt
+INC-1019,2026-01-20,CR-GBX-02,Gear pitting found in oil sample,12.0,"Oil changed, monitoring set"
+INC-1024,2026-02-09,HSM-HYD-03,"Pressure drop, slow cylinders",4.5,"Relief valve reset, seals checked"
+INC-1031,2026-03-03,BF-PMP-07,Cavitation damage to impeller,7.5,"Impeller replaced, NPSH reviewed"
+INC-1036,2026-03-22,HSM-MTR-07,Overheating under peak load,3.0,"Cooling cleaned, load rebalanced"
+INC-0994,2025-09-30,SNT-FAN-04,Imbalance after dust buildup,5.0,Impeller cleaned + balanced
+INC-1002,2025-10-25,CAST-PMP-01,Seal weep at gland,2.0,Mechanical seal replaced

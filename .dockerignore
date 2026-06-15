@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.db
+object_store/
+models/
+.git/
+.gitignore
+*.log
+.venv/
+venv/
+.DS_Store

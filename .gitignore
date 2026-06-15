@@ -1,0 +1,15 @@
+# runtime artifacts (regenerated on each run)
+__pycache__/
+*.pyc
+*.db
+object_store/
+models/
+# secrets / local env
+.env
+.env.*
+# virtualenvs
+.venv/
+venv/
+# misc
+*.log
+.DS_Store

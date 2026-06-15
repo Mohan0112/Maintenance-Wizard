@@ -1,0 +1,53 @@
+Date,Asset Tag,Delay Reason,Delay Duration (min),Shift
+2026-05-01,BF-CMP-02,Material shortage,31,C
+2026-05-02,HSM-FAN-09,Scheduled inspection,19,B
+2026-05-04,UTL-CMP-01,Routine changeover,28,C
+2026-05-09,CR-MTR-05,Operator break,13,B
+2026-05-09,HSM-FAN-09,Routine changeover,11,A
+2026-05-10,UTL-CMP-01,Routine changeover,15,A
+2026-05-11,UTL-PMP-03,Routine changeover,12,C
+2026-05-20,SNT-CNV-01,Routine changeover,32,A
+2026-05-22,BF-PMP-07,Low flow - suspected cavitation,27,B
+2026-05-22,CAST-MTR-02,Unplanned stop - bearing noise,57,A
+2026-05-22,HSM-MTR-07,Trip - overcurrent,68,A
+2026-05-22,SNT-CNV-01,Routine changeover,9,C
+2026-05-23,BF-BLW-01,Manual stop - lube alarm,72,C
+2026-05-23,BF-CMP-02,Material shortage,13,C
+2026-05-23,HSM-MTR-07,Trip - overcurrent,84,C
+2026-05-24,BF-BLW-01,Manual stop - lube alarm,38,C
+2026-05-24,CAST-MTR-02,Unplanned stop - bearing noise,54,C
+2026-05-24,CR-GBX-02,Gearbox noise inspection,66,C
+2026-05-25,BF-PMP-07,Low flow - suspected cavitation,58,C
+2026-05-25,CAST-PMP-01,Unplanned stop,69,A
+2026-05-25,SNT-FAN-04,High vibration shutdown,49,A
+2026-05-25,SNT-FAN-04,High vibration shutdown,76,A
+2026-05-26,CAST-PMP-01,Unplanned stop,29,C
+2026-05-27,BF-BLW-01,Manual stop - lube alarm,26,A
+2026-05-27,BF-PMP-07,Low flow - suspected cavitation,77,C
+2026-05-27,CAST-PMP-01,Unplanned stop,109,C
+2026-05-27,CR-GBX-02,Gearbox noise inspection,32,A
+2026-05-27,CR-GBX-02,Gearbox noise inspection,49,B
+2026-05-27,HSM-MTR-07,Trip - overcurrent,26,A
+2026-05-27,HSM-MTR-07,Trip - overcurrent,72,A
+2026-05-28,CAST-MTR-02,Unplanned stop - bearing noise,109,C
+2026-05-28,HSM-MTR-07,Trip - overcurrent,108,C
+2026-05-29,CAST-MTR-02,Unplanned stop - bearing noise,53,B
+2026-05-29,CAST-PMP-01,Unplanned stop,47,C
+2026-05-29,CR-GBX-02,Gearbox noise inspection,101,B
+2026-05-29,HSM-HYD-03,Slow actuation - low pressure,78,C
+2026-05-29,HSM-HYD-03,Slow actuation - low pressure,62,C
+2026-05-29,HSM-HYD-03,Slow actuation - low pressure,96,B
+2026-05-29,SNT-FAN-04,High vibration shutdown,76,A
+2026-05-30,BF-PMP-07,Low flow - suspected cavitation,31,A
+2026-05-30,CAST-MTR-02,Unplanned stop - bearing noise,47,A
+2026-05-30,HSM-HYD-03,Slow actuation - low pressure,95,C
+2026-05-31,BF-BLW-01,Manual stop - lube alarm,80,B
+2026-05-31,CR-GBX-02,Gearbox noise inspection,69,B
+2026-05-31,SNT-FAN-04,High vibration shutdown,32,A
+2026-06-01,BF-BLW-01,Manual stop - lube alarm,53,C
+2026-06-01,BF-PMP-07,Low flow - suspected cavitation,27,C
+2026-06-01,CAST-PMP-01,Unplanned stop,102,C
+2026-06-01,CR-MTR-05,Scheduled inspection,34,C
+2026-06-01,HSM-HYD-03,Slow actuation - low pressure,28,A
+2026-06-02,SNT-FAN-04,High vibration shutdown,39,C
+2026-06-02,UTL-PMP-03,Operator break,10,B

@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maintenance Wizard</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --surface:#ffffff; --ink:#0f172a; --ink2:#334155; --muted:#64748b;
+    --line:#e6e8ec; --line2:#eef0f3; --brand:#2563eb; --brand-d:#1d4ed8; --brand-soft:#eff4ff;
+    --ok:#16a34a; --ok-soft:#e9f7ef;
+    --low:#64748b; --low-soft:#eef1f5;
+    --med:#b45309; --med-soft:#fef3c7;
+    --high:#c2410c; --high-soft:#ffedd5;
+    --crit:#dc2626; --crit-soft:#fee2e2;
+    --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink2);
+    font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .app{display:flex;min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  .side{width:var(--side-w,244px);flex:0 0 var(--side-w,244px);background:var(--surface);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;
+    height:100vh;transition:width .18s ease,flex-basis .18s ease}
+  .app.collapsed .side{width:68px!important;flex-basis:68px!important}
+  .app.resizing .side{transition:none;user-select:none}
+  .app.resizing{cursor:col-resize;user-select:none}
+  /* drag-to-resize handle on the sidebar's right edge */
+  .resizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:80}
+  .resizer::after{content:"";position:absolute;top:0;left:3px;width:2px;height:100%;background:transparent;transition:background .15s}
+  .resizer:hover::after,.app.resizing .resizer::after{background:var(--brand)}
+  .app.collapsed .resizer{display:none}
+  .brand{display:flex;align-items:center;gap:10px;padding:16px 16px;border-bottom:1px solid var(--line2)}
+  .brand .logo{width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;cursor:pointer}
+  .brand .name{font-weight:700;color:var(--ink);font-size:14px;line-height:1.1;white-space:nowrap;overflow:hidden}
+  .brand .name small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:1px}
+  .app.collapsed .brand{justify-content:center;padding:16px 0}
+  .app.collapsed .brand .name,.app.collapsed .nav-txt,.app.collapsed .who-txt{display:none}
+  .app.collapsed .collapse{display:none}
+  .collapse{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px}
+  .collapse:hover{background:var(--line2);color:var(--ink2)}
+  nav{padding:10px 10px;flex:1;overflow-y:auto;overflow-x:hidden}
+  .nav-item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;cursor:pointer;
+    color:var(--ink2);text-align:left;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:500;margin:2px 0;
+    white-space:nowrap;overflow:hidden}
+  .nav-item svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
+  .nav-item:hover{background:var(--line2)}
+  .nav-item.active{background:var(--brand-soft);color:var(--brand-d);font-weight:600}
+  .nav-item.active svg{color:var(--brand-d)}
+  .app.collapsed .nav-item{justify-content:center;padding:9px 0;gap:0}
+  .nav-badge{margin-left:auto;font-size:11px;font-weight:700;background:var(--crit);color:#fff;
+    border-radius:20px;padding:1px 7px}
+  .app.collapsed .nav-badge{position:absolute;margin:0;top:4px;right:10px;padding:0 5px;font-size:9px}
+  .app.collapsed .nav-item{position:relative}
+  .who{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line2)}
+  .who .av{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand-d);font-weight:700;font-size:12px}
+  .who .who-txt{font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden}
+  .who .who-txt b{color:var(--ink)}
+  .who .who-txt span{color:var(--muted)}
+  .app.collapsed .who{justify-content:center;padding:12px 0}
+  .app.collapsed .signout{display:none}
+  .signout{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px}
+  .signout:hover{background:var(--line2);color:var(--ink2)}
+
+  /* ---------- main ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{padding:22px 28px 6px}
+  .topbar h1{margin:0;font-size:22px;color:var(--ink);letter-spacing:-.01em}
+  .topbar p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .content{padding:18px 28px 40px}
+  section.page{display:none}
+  section.page.show{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+    box-shadow:var(--shadow);display:flex;align-items:flex-start;justify-content:space-between;
+    cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .1s}
+  .stat:hover{border-color:#cfe0ff;box-shadow:0 4px 12px rgba(37,99,235,.12);transform:translateY(-1px)}
+  .stat:hover .ic{color:var(--brand)}
+  .stat .num{font-size:28px;font-weight:700;color:var(--ink);line-height:1}
+  .stat .lbl{color:var(--muted);font-size:12.5px;margin-top:6px}
+  .stat .ic{color:#cbd5e1}
+
+  .grid2{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+  @media(max-width:980px){.grid2{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line2)}
+  .panel-h h2{margin:0;font-size:14.5px;color:var(--ink)}
+  .panel-h .link{color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer;border:0;background:none}
+  .panel-b{padding:6px 0}
+
+  /* list rows */
+  .row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2);cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:#fafbfc}
+  .row .meta{flex:1;min-width:0}
+  .row .meta .t{font-weight:600;color:var(--ink);font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .row .meta .s{color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .rul{text-align:right;font-size:12px;color:var(--muted)}
+  .row .rul b{display:block;color:var(--ink);font-size:14px}
+  .row .chev{color:#cbd5e1}
+
+  /* distribution + areas */
+  .dist{padding:8px 16px}
+  .dist .d{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .dist .d .bar{flex:1;height:8px;border-radius:6px;background:var(--line2);overflow:hidden}
+  .dist .d .bar i{display:block;height:100%;border-radius:6px}
+  .dist .d .cnt{width:26px;text-align:right;font-weight:700;color:var(--ink);font-size:13px}
+  .area{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--line2)}
+  .area:last-child{border-bottom:0}
+  .area .n{color:var(--ink2);font-size:13px}
+  .area .r{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+
+  /* badges */
+  .badge{font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:capitalize;
+    padding:2px 9px;border-radius:20px;white-space:nowrap;display:inline-block}
+  .b-ok{background:var(--ok-soft);color:var(--ok)}
+  .b-low{background:var(--low-soft);color:var(--low)}
+  .b-medium{background:var(--med-soft);color:var(--med)}
+  .b-high{background:var(--high-soft);color:var(--high)}
+  .b-critical{background:var(--crit);color:#fff}
+
+  /* recommendations */
+  .sec-h{display:flex;align-items:center;gap:9px;margin:18px 2px 10px;color:var(--ink);font-weight:700;font-size:14px}
+  .sec-h .dot{width:8px;height:8px;border-radius:50%}
+  .rec{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;margin-bottom:13px}
+  .rec[data-tag]{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .rec[data-tag]:hover{border-color:#cfe0ff;box-shadow:0 4px 14px rgba(37,99,235,.12)}
+  .rec.block{border-color:#fecaca}
+  .rec .rh{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .rec .rh .tag{font-weight:700;color:var(--ink);font-size:15px}
+  .rec .rh .sub{color:var(--muted);font-size:12.5px}
+  .rec .rh .rul{margin-left:auto;text-align:right;color:var(--muted);font-size:12px}
+  .rec .rh .rul b{display:block;color:var(--ink);font-size:15px}
+  .rec .fault{margin:8px 0 2px;color:var(--ink2);font-size:13.5px}
+  .rec .fault b{color:var(--ink)}
+  .rec .urg{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .rec .procure{background:var(--crit-soft);border:1px solid #fecaca;color:#991b1b;border-radius:8px;
+    padding:9px 11px;font-size:12.5px;margin:8px 0;display:flex;gap:8px;align-items:flex-start}
+  .rec ol{margin:8px 0 6px;padding-left:20px}
+  .rec ol li{font-size:13px;color:var(--ink2);margin:4px 0}
+  .rec .src{color:var(--muted);font-size:11.5px;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+
+  /* upload */
+  .up{padding:16px}
+  .up .drop{border:1.5px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:13px}
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;
+    font-size:13px;cursor:pointer}
+  .btn:hover{background:var(--brand-d)}
+  .btn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+  .map{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:12px;font-size:11.5px;margin-top:12px;
+    overflow:auto;max-height:240px;white-space:pre-wrap}
+  .field{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  input[type=text],input[type=file],input.search{background:#fff;border:1px solid var(--line);
+    color:var(--ink);padding:9px 12px;border-radius:8px;font:inherit;width:100%}
+  .search{margin:0 16px 12px}
+
+  .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:6px}
+  .x:hover{background:var(--line2)}
+  .muted{color:var(--muted)} .mt8{margin-top:8px}
+
+  /* ---------- floating assistant ---------- */
+  .fab{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;
+    background:var(--brand);color:#fff;box-shadow:0 10px 24px rgba(37,99,235,.4);display:grid;place-items:center;z-index:70}
+  .fab:hover{background:var(--brand-d)}
+  .fab .fab-badge{position:absolute;top:-3px;right:-3px;background:var(--crit);color:#fff;font-size:10px;font-weight:700;
+    border-radius:20px;padding:1px 6px;border:2px solid #fff}
+  .chat{position:fixed;right:24px;bottom:92px;width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 120px);
+    background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.22);
+    display:none;flex-direction:column;overflow:hidden;z-index:70}
+  .chat.show{display:flex}
+  .chat-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+  .chat-h .ci{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-d)}
+  .chat-h .ct{flex:1}
+  .chat-h .ct b{display:block;color:var(--ink);font-size:14px}
+  .chat-h .ct small{color:var(--muted);font-size:11.5px}
+  .chat-h .conn::before{content:"●";margin-right:4px;font-size:8px}
+  .chat-h .newchat{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;
+    color:var(--brand-d);font-weight:600;font-size:11.5px;border-radius:16px;padding:4px 10px;cursor:pointer}
+  .chat-h .newchat:hover{background:var(--brand-soft);border-color:#cfe0ff}
+  .log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fbfcfd}
+  .msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;white-space:pre-wrap;word-wrap:break-word;line-height:1.5}
+  .msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);color:var(--ink2);border-bottom-left-radius:4px}
+  .msg.bot .lab{color:var(--brand-d);font-weight:700;font-size:11px;display:block;margin-bottom:3px}
+  .typing{align-self:flex-start;color:var(--muted);font-size:12px;padding:4px 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+  .chip{font-size:11.5px;color:var(--ink2);border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;cursor:pointer}
+  .chip:hover{border-color:var(--brand);color:var(--brand-d)}
+  .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line2)}
+  .composer input{flex:1}
+  .composer .send{background:var(--brand);color:#fff;border:0;border-radius:8px;width:40px;display:grid;place-items:center;cursor:pointer}
+  .composer .send:hover{background:var(--brand-d)}
+  .empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* equipment detail */
+  .badges-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+  .badges-row .pill{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+  .badges-row .pill b{color:var(--ink)}
+  .sig{width:100%;border-collapse:collapse;font-size:13px}
+  .sig th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:10px 16px;border-bottom:1px solid var(--line2)}
+  .sig td{padding:11px 16px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+  .sig tr:last-child td{border-bottom:0}
+  .sig td:first-child{font-weight:600;color:var(--ink)}
+  .sig td.mut{color:var(--muted)}
+  .b-normal{background:var(--low-soft);color:var(--low)}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}
+  @media(max-width:760px){.charts{grid-template-columns:1fr}}
+  .chartbox .cl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .chartbox .cl b{color:var(--ink);font-size:13.5px}
+  .chartwrap{position:relative}
+  .chartbox svg.chart{display:block;width:100%;height:auto;border:1px solid var(--line2);
+    border-radius:8px;background:#fcfdfe}
+  .chartbox .axis{fill:var(--muted);font-size:9px;font-family:inherit}
+  .chartbox .grid{stroke:var(--line2);stroke-width:1}
+  .chartbox .baseline{stroke:#94a3b8;stroke-width:1;stroke-dasharray:4 3}
+  .chartbox .series{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .chartbox .guide{stroke:#94a3b8;stroke-width:1;stroke-dasharray:3 3;visibility:hidden}
+  .chartbox .dot{visibility:hidden}
+  .chartbox .ov{cursor:crosshair}
+  .chartbox .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);
+    box-shadow:0 6px 16px rgba(15,23,42,.14);border-radius:8px;padding:6px 9px;font-size:11.5px;
+    color:var(--brand-d);transform:translate(-50%,-118%);white-space:nowrap;visibility:hidden;z-index:6}
+  .chartbox .tip b{color:var(--ink);display:block;margin-bottom:1px}
+  label.lbl{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+  textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;color:var(--ink);resize:vertical;min-height:52px;margin-bottom:12px}
+
+  /* audit */
+  .tabs{display:flex;gap:6px;margin:0 0 14px}
+  .tab{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .tab.active{background:var(--brand-soft);color:var(--brand-d);border-color:#cfe0ff}
+  .audit-item{padding:14px 16px;border-bottom:1px solid var(--line2)}
+  .audit-item:last-child{border-bottom:0}
+  .audit-item .q{font-weight:600;color:var(--ink);font-size:13.5px}
+  .audit-item .dx{color:var(--brand-d);font-size:13px;margin-top:3px}
+  .audit-item .rc{color:var(--ink2);font-size:12.5px;margin-top:2px}
+  .audit-item .mt{color:var(--muted);font-size:11.5px;margin-top:5px}
+  .conn{color:var(--brand);font-size:11.5px;font-weight:700}
+
+  /* ---------- repository ---------- */
+  .repo-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  .sel{background:#fff;border:1px solid var(--line);color:var(--ink2);padding:9px 12px;border-radius:8px;
+    font:inherit;cursor:pointer}
+  .repo-count{color:var(--muted);font-size:12.5px;margin:0 2px 10px}
+  .rtable{width:100%;border-collapse:collapse;font-size:13px}
+  .rtable th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.03em;padding:11px 14px;border-bottom:1px solid var(--line2);white-space:nowrap}
+  .rtable td{padding:12px 14px;border-bottom:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+  .rtable tr:last-child td{border-bottom:0}
+  .rtable tr:hover td{background:#fafbfc}
+  .rtable td.fn{font-weight:600;color:var(--ink);display:flex;align-items:center;gap:9px}
+  .rtable td.fn svg{color:#94a3b8;flex:0 0 16px}
+  .rtable .num{text-align:right;font-variant-numeric:tabular-nums}
+  .rtable .muted2{color:var(--muted)}
+  .b-indexed{background:var(--ok-soft);color:var(--ok)}
+  .b-parsed{background:#eef2ff;color:#4338ca}
+  .b-received{background:var(--low-soft);color:var(--low)}
+  .b-failed{background:var(--crit-soft);color:var(--crit)}
+  .acts{display:flex;gap:4px;justify-content:flex-end}
+  .iconbtn{border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:7px;
+    display:grid;place-items:center}
+  .iconbtn:hover{background:var(--line2);color:var(--ink2)}
+  .iconbtn.danger:hover{background:var(--crit-soft);color:var(--crit)}
+
+  /* ---------- alerts (enriched) ---------- */
+  .alert-card{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line2);cursor:pointer;align-items:flex-start}
+  .alert-card:last-child{border-bottom:0}
+  .alert-card:hover{background:#fafbfc}
+  .alert-card .sevbar{width:4px;align-self:stretch;border-radius:3px;flex:0 0 4px}
+  .alert-card .body{flex:1;min-width:0}
+  .alert-card .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .alert-card .top .tag{font-weight:700;color:var(--ink)}
+  .alert-card .msg{color:var(--ink2);font-size:13px;margin-top:3px}
+  .alert-card .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .pillinfo{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:16px;
+    padding:3px 9px;font-size:11.5px;color:var(--ink2);background:#fff}
+  .pillinfo.ok{border-color:#bbf7d0;background:var(--ok-soft);color:var(--ok)}
+  .pillinfo.bad{border-color:#fecaca;background:var(--crit-soft);color:#991b1b}
+  .pillinfo svg{flex:0 0 13px}
+  .alert-card .rul{text-align:right;color:var(--muted);font-size:12px;flex:0 0 auto}
+  .alert-card .rul b{display:block;color:var(--ink);font-size:15px}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:90;padding:24px}
+  .modal.show{display:flex}
+  .modal-card{background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(15,23,42,.35);width:min(900px,100%);
+    max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+  .modal-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+  .modal-h b{color:var(--ink);font-size:15px}
+  .modal-h .x{margin-left:auto}
+  .modal-b{padding:16px 18px;overflow:auto}
+  .modal-b table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .modal-b th{position:sticky;top:0;background:#f8fafc;text-align:left;color:var(--muted);font-weight:600;
+    padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+  .modal-b td{padding:7px 10px;border-bottom:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+  .modal-b pre{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:14px;font-size:12px;
+    white-space:pre-wrap;line-height:1.5;margin:0}
+  .modal-b .mapbox{background:#eef2ff;border:1px solid #e0e7ff;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px}
+
+  /* ---------- toasts ---------- */
+  .toasts{position:fixed;top:18px;right:18px;display:flex;flex-direction:column;gap:9px;z-index:120}
+  .toast{display:flex;align-items:flex-start;gap:9px;background:#fff;border:1px solid var(--line);
+    border-left:4px solid var(--brand);box-shadow:0 12px 32px rgba(15,23,42,.2);border-radius:10px;
+    padding:11px 14px;min-width:280px;max-width:380px;font-size:12.5px;color:var(--ink2);animation:slidein .2s ease}
+  .toast.ok{border-left-color:var(--ok)} .toast.err{border-left-color:var(--crit)} .toast.info{border-left-color:var(--brand)}
+  .toast .ti{flex:0 0 18px;margin-top:1px} .toast.ok .ti{color:var(--ok)} .toast.err .ti{color:var(--crit)} .toast.info .ti{color:var(--brand)}
+  .toast b{color:var(--ink);display:block;margin-bottom:1px}
+  @keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- sidebar -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.7-.7-.7-2.7 2.4-2.2z"/></svg></div>
+      <div class="name">Maintenance<small>Wizard</small></div>
+      <button class="collapse" id="collapse" title="Collapse"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="who">
+      <div class="av" id="who-av">–</div>
+      <div class="who-txt"><b id="who-name">…</b><br><span id="who-role"></span></div>
+      <button class="signout" title="Sign out" onclick="location.reload()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    </div>
+    <div class="resizer" id="resizer" title="Drag to resize"></div>
+  </aside>
+
+  <!-- main -->
+  <div class="main">
+    <div class="topbar"><h1 id="pg-title">Fleet Overview</h1><p id="pg-sub">Live condition monitoring across all plant areas</p></div>
+    <div class="content">
+      <!-- Dashboard -->
+      <section class="page show" id="page-dashboard">
+        <div class="cards" id="stat-cards"></div>
+        <div class="grid2">
+          <div>
+            <div class="panel">
+              <div class="panel-h"><h2>Needs attention</h2><button class="link" data-go="recommendations">View all</button></div>
+              <div class="panel-b" id="needs"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="panel-h"><h2>Risk distribution</h2></div>
+              <div class="dist" id="dist"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-h"><h2>Plant areas</h2></div>
+              <div id="areas"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Equipment -->
+      <section class="page" id="page-equipment">
+        <input class="search" id="eq-search" type="text" placeholder="Search by tag, type or area…" />
+        <div class="panel"><div class="panel-b" id="eq-list"></div></div>
+      </section>
+
+      <!-- Equipment detail -->
+      <section class="page" id="page-detail">
+        <button class="btn ghost" id="detail-back" style="margin-bottom:14px">← Back to equipment</button>
+        <div id="detail-body"></div>
+      </section>
+
+      <!-- Recommendations -->
+      <section class="page" id="page-recommendations"><div id="rec-wrap"></div></section>
+
+      <!-- Alerts -->
+      <section class="page" id="page-alerts"><div class="panel"><div class="panel-b" id="alert-list"></div></div></section>
+
+      <!-- Data -->
+      <section class="page" id="page-data">
+        <div class="panel">
+          <div class="panel-h"><h2>Data source</h2><span class="conn" id="ds-mode"></span></div>
+          <div class="up" id="ds-body"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Upload operational or sensor data</h2></div>
+          <div class="up">
+            <p class="muted" style="margin-top:0">Any CSV is run through the fuzzy column mapper, stored, and registered. Try <b>sensor_readings.csv</b> from the data folder.</p>
+            <div class="field"><input type="file" id="file" /><button class="btn" id="up-btn">Upload &amp; map</button></div>
+            <div class="map" id="mapout" style="display:none"></div>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-h"><h2>Knowledge base</h2></div><div class="up" id="kb"></div></div>
+      </section>
+
+      <!-- Repository -->
+      <section class="page" id="page-repository">
+        <div class="repo-controls">
+          <input class="search" id="repo-search" type="text" placeholder="Search by filename or uploader…" style="margin:0;flex:1;min-width:220px" />
+          <select class="sel" id="repo-status">
+            <option value="">All statuses</option>
+            <option value="indexed">Indexed</option>
+            <option value="parsed">Parsed</option>
+            <option value="received">Received</option>
+            <option value="failed">Failed</option>
+          </select>
+          <select class="sel" id="repo-uploader"><option value="">All uploaders</option></select>
+          <select class="sel" id="repo-sort">
+            <option value="new">Newest uploaded</option>
+            <option value="old">Oldest uploaded</option>
+            <option value="name">Filename A–Z</option>
+            <option value="size">Largest size</option>
+          </select>
+        </div>
+        <div class="repo-count" id="repo-count"></div>
+        <div class="panel"><div id="repo-table"></div></div>
+      </section>
+
+      <!-- Audit -->
+      <section class="page" id="page-audit">
+        <div class="tabs" id="audit-tabs"></div>
+        <div class="panel"><div class="panel-b" id="audit-list"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- file viewer modal -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-h"><b id="modal-title">File</b><span id="modal-sub" class="muted"></span><button class="x" id="modal-close">×</button></div>
+    <div class="modal-b" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- floating assistant -->
+<button class="fab" id="fab" title="Ask the Maintenance Assistant">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.9-.9L3 21l1.9-5.6A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>
+  <span class="fab-badge" id="fab-badge" style="display:none">0</span>
+</button>
+<div class="chat" id="chat">
+  <div class="chat-h">
+    <div class="ci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.7-.7-.7-2.7 2.4-2.2z"/></svg></div>
+    <div class="ct"><b>Maintenance Assistant</b><small>Explainable, source-cited diagnostics</small></div>
+    <button class="newchat" id="chat-new" title="Start a new conversation">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>New</span>
+    </button>
+    <button class="x" id="chat-close">×</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="chips" id="chips"></div>
+  <div class="composer">
+    <input type="text" id="q" placeholder="Ask about an asset or the fleet…" autocomplete="off" />
+    <button class="send" id="send" title="Send"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </div>
+</div>
+
+<script>
+let THREAD = "web-" + Math.random().toString(36).slice(2);
+let TOKEN = null, FLEET = [], LOADED = {};
+const $ = s => document.querySelector(s);
+const esc = s => (s==null?"":String(s)).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : s;
+const pretty = t => (t||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+let REPO = [];
+const ic = (p,w=15) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const EYE = ic('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>');
+const DL  = ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>');
+const RE  = ic('<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>');
+const TR  = ic('<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>');
+const CHECK= ic('<path d="M20 6L9 17l-5-5"/>',13);
+const WARN = ic('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',13);
+const BOOK = ic('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',13);
+function fmtBytes(b){ if(b==null) return "—"; if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(1)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+function fmtDate(s){ if(!s) return "—"; const d=new Date(s); return isNaN(d)?"—":d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+function toast(title, msg, type="ok"){
+  const t=document.createElement("div"); t.className="toast "+type;
+  const icon = type==="err" ? WARN : type==="info" ? BOOK : CHECK;
+  t.innerHTML = `<span class="ti">${icon}</span><div><b>${esc(title)}</b>${msg?esc(msg):""}</div>`;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateX(24px)"; setTimeout(()=>t.remove(),220); }, 4500);
+}
+function emptyState(title, msg){
+  return `<div class="empty" style="padding:34px 20px">
+    <div style="font-weight:600;color:var(--ink);font-size:14px;margin-bottom:5px">${esc(title)}</div>
+    <div>${esc(msg)}</div>
+    <button class="btn" style="margin-top:14px" data-go="data">Go to Data &amp; upload</button></div>`;
+}
+
+async function api(path, opts={}){
+  opts.headers = Object.assign({}, opts.headers||{}, TOKEN?{Authorization:"Bearer "+TOKEN}:{});
+  const r = await fetch(path, opts); return r.json();
+}
+function badge(level,label){ return `<span class="badge b-${level}">${esc(label||level)}</span>`; }
+function fleetBadge(m){ return m.band==="normal" ? badge("ok","Healthy") : badge(m.risk, m.risk); }
+const RISK_COLOR = {low:"#94a3b8",medium:"#f59e0b",high:"#ea580c",critical:"#dc2626"};
+
+/* ---------- navigation ---------- */
+const NAV = [
+  ["dashboard","Dashboard",'<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',"Fleet Overview","Live condition monitoring across all plant areas"],
+  ["equipment","Equipment",'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',"Equipment","Every monitored asset and its current health"],
+  ["recommendations","Recommendations",'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',"AI Recommendations","Prioritised worklist — spare-parts-blocked assets surface first"],
+  ["alerts","Alerts",'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',"Active Alerts","Escalation-only deviations from normal operation"],
+  ["data","Data",'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',"Data & Knowledge","Upload data and review the indexed knowledge base"],
+  ["repository","Repository",'<path d="M4 4h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>',"Repository","Browse, view, download, re-ingest, and delete uploaded files"],
+  ["audit","Audit",'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>',"Audit Trail","Decision history and engineer corrections for traceability"],
+];
+function buildNav(){
+  $("#nav").innerHTML = NAV.map(([id,label,svg])=>
+    `<button class="nav-item" data-page="${id}">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>
+       <span class="nav-txt">${label}</span>${id==="alerts"?'<span class="nav-badge" id="nav-alerts" style="display:none">0</span>':""}
+     </button>`).join("");
+  document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>go(b.dataset.page));
+}
+function go(page){
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("show",s.id==="page-"+page));
+  const meta = NAV.find(n=>n[0]===page);
+  $("#pg-title").textContent = meta[3]; $("#pg-sub").textContent = meta[4];
+  loaders[page] && loaders[page]();
+}
+
+/* ---------- loaders ---------- */
+const loaders = {
+  dashboard: async () => {
+    const [stats, fleet, alerts] = await Promise.all([api("/stats"), api("/fleet"), api("/alerts")]);
+    FLEET = fleet.fleet;
+    $("#stat-cards").innerHTML = [
+      ["Equipment", stats.equipment, '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', "equipment"],
+      ["Open alerts", stats.open_alerts, '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>', "alerts"],
+      ["Indexed documents", stats.documents, '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', "data"],
+      ["Knowledge precedents", stats.precedents, '<path d="M20 6L9 17l-5-5"/>', "data"],
+    ].map(([lbl,num,svg,page])=>`<div class="stat" data-page="${page}" title="Open ${lbl}"><div><div class="num">${num}</div><div class="lbl">${lbl}</div></div>
+       <svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></div>`).join("");
+    document.querySelectorAll("#stat-cards .stat[data-page]").forEach(c=>c.onclick=()=>go(c.dataset.page));
+
+    const flagged = FLEET.filter(m=>m.band!=="normal");
+    $("#needs").innerHTML = flagged.length ? flagged.map(rowHTML).join("")
+      : `<div class="empty">All assets within normal limits.</div>`;
+    bindRows("#needs");
+
+    const rd = stats.risk_distribution, total = Math.max(1, FLEET.length);
+    $("#dist").innerHTML = ["low","medium","high","critical"].map(k=>{
+      const v = rd[k]||0;
+      return `<div class="d">${badge(k,cap(k))}<div class="bar"><i style="width:${Math.round(v/total*100)}%;background:${RISK_COLOR[k]}"></i></div><div class="cnt">${v}</div></div>`;
+    }).join("");
+
+    $("#areas").innerHTML = stats.areas.map(a=>
+      `<div class="area"><div class="n">${esc(a.area)}</div><div class="r">${a.count} ${badge(a.severity)}</div></div>`).join("");
+
+    const n = stats.open_alerts;
+    $("#nav-alerts").style.display = n?"inline-block":"none"; $("#nav-alerts").textContent = n;
+    $("#fab-badge").style.display = n?"inline-block":"none"; $("#fab-badge").textContent = n;
+  },
+
+  equipment: async () => {
+    const fleet = await api("/fleet"); FLEET = fleet.fleet;
+    renderEquipment("");
+  },
+
+  recommendations: async () => {
+    const d = await api("/recommendations"); const items = d.items;
+    const blocked = items.filter(i=>i.risk.procure_now), rest = items.filter(i=>!i.risk.procure_now);
+    let html = "";
+    if(blocked.length){ html += `<div class="sec-h"><span class="dot" style="background:var(--crit)"></span>Resolve first — spare parts blocked <span class="muted" style="font-weight:500">(${blocked.length})</span></div>`; html += blocked.map(recHTML).join(""); }
+    if(rest.length){ html += `<div class="sec-h"><span class="dot" style="background:var(--high)"></span>Prioritised worklist <span class="muted" style="font-weight:500">(${rest.length})</span></div>`; html += rest.map(recHTML).join(""); }
+    $("#rec-wrap").innerHTML = html || `<div class="empty">Nothing needs attention right now.</div>`;
+    document.querySelectorAll("#rec-wrap .rec[data-tag]").forEach(r=>r.onclick=()=>openEquipment(r.dataset.tag));
+  },
+
+  alerts: async () => {
+    const d = await api("/alerts");
+    $("#alert-list").innerHTML = d.alerts.length ? d.alerts.map(alertHTML).join("")
+      : `<div class="empty">No active alerts.</div>`;
+    document.querySelectorAll("#alert-list .alert-card[data-tag]").forEach(r=>r.onclick=()=>openEquipment(r.dataset.tag));
+  },
+
+  repository: async () => {
+    const d = await api("/files"); REPO = d.files || [];
+    const ups = [...new Set(REPO.map(f=>f.uploader).filter(Boolean))].sort();
+    const cur = $("#repo-uploader").value;
+    $("#repo-uploader").innerHTML = '<option value="">All uploaders</option>' +
+      ups.map(u=>`<option value="${esc(u)}"${u===cur?" selected":""}>${esc(u)}</option>`).join("");
+    renderRepo();
+  },
+
+  data: async () => {
+    const stats = await api("/stats");
+    $("#kb").innerHTML = `<p class="muted" style="margin:0">The assistant retrieves from <b>${stats.documents}</b> indexed chunks
+      (equipment manuals, maintenance SOPs, past work orders, incident records and failure analyses), and grounds every
+      recommendation in these sources. <b>${stats.precedents}</b> historical precedents are available for matching.</p>`;
+  },
+
+  audit: async () => {
+    const d = await api("/audit");
+    renderAudit(d, "diagnoses");
+  },
+};
+
+let AUDIT = null;
+function renderAudit(d, tab){
+  AUDIT = d;
+  $("#audit-tabs").innerHTML =
+    `<button class="tab ${tab==='diagnoses'?'active':''}" data-tab="diagnoses">Diagnoses (${d.counts.diagnoses})</button>
+     <button class="tab ${tab==='feedback'?'active':''}" data-tab="feedback">Feedback (${d.counts.feedback})</button>`;
+  document.querySelectorAll("#audit-tabs .tab").forEach(b=>b.onclick=()=>renderAudit(AUDIT,b.dataset.tab));
+  if(tab==="diagnoses"){
+    $("#audit-list").innerHTML = d.diagnoses.length ? d.diagnoses.map(x=>
+      `<div class="audit-item"><div class="q">${esc(x.query)}</div>
+        ${x.diagnosis?`<div class="dx">${esc(x.diagnosis)}</div>`:""}
+        ${x.root_cause?`<div class="rc">Root cause: ${esc(x.root_cause)}</div>`:""}
+        <div class="mt">${esc(x.at)} · ${esc(x.model||"")} · ${x.sources} sources${x.rul_days!=null?` · ~${x.rul_days}d RUL`:""}</div></div>`).join("")
+      : `<div class="empty">No diagnoses logged yet — ask the assistant about a machine.</div>`;
+  } else {
+    $("#audit-list").innerHTML = d.feedback.length ? d.feedback.map(x=>
+      `<div class="audit-item"><div class="q">${x.tag?`<span class="conn">${esc(x.tag)}</span> · `:""}${esc(x.correction)}</div>
+        ${x.outcome?`<div class="rc">Outcome: ${esc(x.outcome)}</div>`:""}
+        <div class="mt">${esc(x.at)}</div></div>`).join("")
+      : `<div class="empty">No engineer feedback yet.</div>`;
+  }
+}
+
+function rowHTML(m){
+  const sub = (m.fault ? m.fault : "abnormal condition") + " · " + m.criticality + " criticality";
+  const rul = m.rul_days!=null ? `<b>${m.rul_days}</b>days RUL` : `<b>—</b>`;
+  return `<div class="row" data-tag="${m.tag}"><div class="meta"><div class="t">${esc(m.tag)} ${fleetBadge(m)}</div><div class="s">${esc(sub)}</div></div><div class="rul">${rul}</div>
+    <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>`;
+}
+function bindRows(sel){ document.querySelectorAll(sel+" .row[data-tag]").forEach(r=>r.onclick=()=>openEquipment(r.dataset.tag)); }
+
+function renderEquipment(filter){
+  const f = filter.toLowerCase();
+  const rows = FLEET.filter(m=> !f || (m.tag+m.type+m.area).toLowerCase().includes(f));
+  $("#eq-list").innerHTML = rows.length ? rows.map(m=>{
+    const sub = pretty(m.type) + " · " + m.area + (m.fault?(" · "+m.fault):"");
+    const rul = m.rul_days!=null?`<b>${m.rul_days}</b>days RUL`:`<b>—</b>`;
+    return `<div class="row" data-tag="${m.tag}"><div class="meta"><div class="t">${esc(m.tag)} ${fleetBadge(m)}</div><div class="s">${esc(sub)}</div></div><div class="rul">${rul}</div>
+      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>`;
+  }).join("") : `<div class="empty">No matching equipment.</div>`;
+  bindRows("#eq-list");
+}
+
+function recHTML(a){
+  const procure = a.risk.procure_now && a.spare_note ?
+    `<div class="procure"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 16px;margin-top:1px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div>${esc(a.spare_note)}</div></div>` : "";
+  const steps = (a.recommendations||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+  const src = (a.sources||[]).length ? `<div class="src">Sources: ${a.sources.map(esc).join(" · ")}</div>` : "";
+  const rul = a.rul_days!=null?`<b>${a.rul_days}</b>days RUL`:`<b>—</b>`;
+  const delay = a.delay_note ? `<div class="urg">${esc(a.delay_note)}</div>` : "";
+  const learned = (a.learned||[]).length ?
+    `<div class="src" style="border-top-style:solid">Learned from engineer feedback: ${a.learned.map(esc).join(" · ")}</div>` : "";
+  return `<div class="rec ${a.risk.procure_now?'block':''}" data-tag="${esc(a.tag)}" title="Open ${esc(a.tag)}">
+    <div class="rh"><div><div class="tag">${esc(a.tag)} ${badge(a.risk.level,a.risk.level)}</div>
+      <div class="sub">${pretty(a.type)}</div></div><div class="rul">${rul}</div></div>
+    <div class="fault"><b>${esc(a.fault)}</b> — ${esc(a.root_cause)}</div>
+    <div class="urg">Urgency: ${esc(a.risk.urgency)}</div>
+    ${delay}${procure}<ol>${steps}</ol>${learned}${src}</div>`;
+}
+
+/* ---------- alerts (spare availability + manual) ---------- */
+function alertHTML(a){
+  const col = a.severity==="critical" ? "var(--crit)" : "var(--high)";
+  const spareChip = a.spare
+    ? (a.spare.available
+        ? `<span class="pillinfo ok">${CHECK} ${esc(a.spare.part_no)} · ${a.spare.stock} in stock (${a.spare.lead}d lead)</span>`
+        : `<span class="pillinfo bad">${WARN} ${esc(a.spare.part_no)} · OUT OF STOCK (${a.spare.lead}d lead)</span>`)
+    : `<span class="pillinfo">No dedicated spare on record</span>`;
+  const procure = a.procure_now ? `<span class="pillinfo bad">${WARN} Order spare now</span>` : "";
+  const manual = a.manual ? `<span class="pillinfo">${BOOK} ${esc(a.manual)}</span>` : "";
+  return `<div class="alert-card" data-tag="${esc(a.tag)}" title="Open ${esc(a.tag)}">
+    <div class="sevbar" style="background:${col}"></div>
+    <div class="body">
+      <div class="top"><span class="tag">${esc(a.tag)}</span>${badge(a.severity==="critical"?"critical":"high",a.severity)}
+        ${a.fault?`<span class="muted">· ${esc(a.fault)}</span>`:""}</div>
+      <div class="msg">${esc(a.message)}</div>
+      <div class="chips2">${spareChip}${procure}${manual}</div>
+    </div>
+    <div class="rul"><b>${a.rul_days??"—"}</b>days RUL</div></div>`;
+}
+
+/* ---------- repository ---------- */
+function renderRepo(){
+  const q=($("#repo-search").value||"").toLowerCase(), st=$("#repo-status").value,
+        up=$("#repo-uploader").value, sort=$("#repo-sort").value;
+  let rows = REPO.filter(f=>{
+    if(st && f.status!==st) return false;
+    if(up && f.uploader!==up) return false;
+    if(q && !((f.filename+" "+f.uploader).toLowerCase().includes(q))) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{
+    if(sort==="name") return a.filename.localeCompare(b.filename);
+    if(sort==="size") return (b.size||0)-(a.size||0);
+    const ta=Date.parse(a.uploaded_at)||0, tb=Date.parse(b.uploaded_at)||0;
+    return sort==="old" ? ta-tb : tb-ta;
+  });
+  $("#repo-count").textContent = rows.length + (rows.length===1?" file":" files");
+  if(!rows.length){ $("#repo-table").innerHTML = `<div class="empty">No files match your filters.</div>`; return; }
+  $("#repo-table").innerHTML = `<table class="rtable"><thead><tr>
+    <th>Filename</th><th>Type</th><th class="num">Size</th><th>Status</th><th class="num">Records</th>
+    <th class="num">Chunks</th><th>Uploaded by</th><th>Uploaded</th><th style="text-align:right">Actions</th>
+  </tr></thead><tbody>${rows.map(rowRepo).join("")}</tbody></table>`;
+  document.querySelectorAll("#repo-table [data-act]").forEach(b=>
+    b.onclick=e=>{ e.stopPropagation(); repoAction(b.dataset.act, +b.dataset.id); });
+}
+function rowRepo(f){
+  const type = (f.mime||"—").replace("application/","");
+  const fileIcon = ic('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',16);
+  return `<tr>
+    <td class="fn">${fileIcon}${esc(f.filename)}</td>
+    <td class="muted2">${esc(type)}</td>
+    <td class="num">${fmtBytes(f.size)}</td>
+    <td>${badge(f.status, cap(f.status))}</td>
+    <td class="num">${f.records!=null?f.records:'—'}</td>
+    <td class="num">${f.chunks!=null?f.chunks:'—'}</td>
+    <td class="muted2">${esc(f.uploader)}</td>
+    <td class="muted2">${fmtDate(f.uploaded_at)}</td>
+    <td><div class="acts">
+      <button class="iconbtn" title="View" data-act="view" data-id="${f.id}">${EYE}</button>
+      <button class="iconbtn" title="Download" data-act="download" data-id="${f.id}">${DL}</button>
+      <button class="iconbtn" title="Re-ingest" data-act="reingest" data-id="${f.id}">${RE}</button>
+      <button class="iconbtn danger" title="Delete" data-act="delete" data-id="${f.id}">${TR}</button>
+    </div></td></tr>`;
+}
+async function repoAction(act, id){
+  if(act==="view") return openFile(id);
+  if(act==="download") return downloadFile(id);
+  if(act==="reingest"){
+    const r = await api(`/files/${id}/reingest`,{method:"POST"});
+    if(r && r.id) loaders.repository(); else alert((r&&r.detail)||"Re-ingest requires engineer role.");
+    return;
+  }
+  if(act==="delete"){
+    if(!confirm("Remove this file from the repository?")) return;
+    const r = await api(`/files/${id}`,{method:"DELETE"});
+    if(r && r.ok) loaders.repository(); else alert((r&&r.detail)||"Delete requires engineer role.");
+  }
+}
+async function downloadFile(id){
+  const r = await fetch(`/files/${id}/download`,{headers:{Authorization:"Bearer "+TOKEN}});
+  if(!r.ok){ alert("Download failed."); return; }
+  const blob = await r.blob();
+  const cd = r.headers.get("Content-Disposition")||"", m=/filename="?([^"]+)"?/.exec(cd);
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download = m?m[1]:"file"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+async function openFile(id){
+  const d = await api(`/files/${id}/preview`);
+  if(!d){ alert("Preview unavailable."); return; }
+  $("#modal-title").textContent = d.filename;
+  $("#modal-sub").textContent = (d.rows!=null?(d.rows+" rows · "):"") + fmtBytes(d.size);
+  let html="";
+  if(d.preview){
+    if(d.column_mapping && Object.keys(d.column_mapping).length)
+      html += `<div class="mapbox"><b>Fuzzy column mapping</b> (messy header → canonical): `
+            + Object.entries(d.column_mapping).map(([k,v])=>`${esc(k)} → <b>${esc(v)}</b>`).join(" · ") + `</div>`;
+    html += `<div style="overflow:auto;max-height:58vh"><table><thead><tr>${(d.columns||[]).map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${d.preview.map(r=>`<tr>${r.map(c=>`<td>${c==null?'<span class="muted">—</span>':esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    if(d.rows>d.preview.length) html += `<div class="muted mt8">Showing first ${d.preview.length} of ${d.rows} rows.</div>`;
+  } else html = `<pre>${esc(d.text||"")}</pre>`;
+  $("#modal-body").innerHTML = html;
+  $("#modal").classList.add("show");
+}
+$("#modal-close").onclick = () => $("#modal").classList.remove("show");
+$("#modal").onclick = e => { if(e.target.id==="modal") $("#modal").classList.remove("show"); };
+
+/* ---------- equipment detail (full page) ---------- */
+function fmtTick(v){
+  const a=Math.abs(v);
+  return a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2);
+}
+function lineChart(series, color){
+  const vals = series.values, ts = series.ts || [];
+  const present = vals.filter(v=>v!=null);
+  if(present.length<2) return `<div class="muted" style="padding:14px">Not enough data to chart.</div>`;
+  const W=520,H=210, mL=44,mR=14,mT=12,mB=26;
+  const x0=mL, x1=W-mR, y0=mT, y1=H-mB, n=vals.length;
+  let lo=Math.min(...present, series.baseline), hi=Math.max(...present, series.baseline);
+  if(lo===hi){ lo-=1; hi+=1; }
+  const pad=(hi-lo)*0.08; lo-=pad; hi+=pad;
+  const X=i=> x0+(n<=1?0:(i/(n-1))*(x1-x0));
+  const Y=v=> y1-((v-lo)/(hi-lo))*(y1-y0);
+  let yaxis="";
+  for(let k=0;k<=4;k++){
+    const v=lo+(hi-lo)*k/4, y=Y(v).toFixed(1);
+    yaxis+=`<line class="grid" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`
+         + `<text class="axis" x="${x0-6}" y="${(+y+3).toFixed(1)}" text-anchor="end">${fmtTick(v)}</text>`;
+  }
+  let xaxis="";
+  const idxs=[...new Set([0,Math.round((n-1)/3),Math.round(2*(n-1)/3),n-1])];
+  idxs.forEach(i=>{
+    const x=X(i).toFixed(1), anchor=i===0?"start":i===n-1?"end":"middle";
+    xaxis+=`<text class="axis" x="${x}" y="${H-9}" text-anchor="${anchor}">${esc(ts[i]||("#"+i))}</text>`;
+  });
+  const by=Y(series.baseline).toFixed(1);
+  let path="", started=false;
+  vals.forEach((v,i)=>{ if(v!=null){ path+=(started?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; started=true; } });
+  const data=JSON.stringify({ts,values:vals,n,geom:{x0,x1,y0,y1,lo,hi,W,H}}).replace(/'/g,"&#39;");
+  return `<div class="chartwrap">
+    <svg class="chart" viewBox="0 0 ${W} ${H}" data-chart='${data}'>
+      ${yaxis}${xaxis}
+      <line class="baseline" x1="${x0}" y1="${by}" x2="${x1}" y2="${by}"/>
+      <path class="series" d="${path}" stroke="${color}"/>
+      <line class="guide" y1="${y0}" y2="${y1}"/>
+      <circle class="dot" r="3.5" fill="${color}" stroke="#fff" stroke-width="1.5"/>
+      <rect class="ov" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="transparent"/>
+    </svg>
+    <div class="tip"></div>
+  </div>`;
+}
+function wireCharts(root){
+  (root||document).querySelectorAll("svg.chart").forEach(svg=>{
+    let d; try{ d=JSON.parse(svg.getAttribute("data-chart")); }catch(e){ return; }
+    const wrap=svg.parentElement, tip=wrap.querySelector(".tip");
+    const guide=svg.querySelector(".guide"), dot=svg.querySelector(".dot");
+    const {ts,values,n,geom}=d, {x0,x1,y0,y1,lo,hi,W,H}=geom;
+    const X=i=> x0+(n<=1?0:(i/(n-1))*(x1-x0));
+    const Y=v=> y1-((v-lo)/(hi-lo))*(y1-y0);
+    svg.addEventListener("mousemove", ev=>{
+      const rect=svg.getBoundingClientRect();
+      const vbX=(ev.clientX-rect.left)/rect.width*W;
+      let i=Math.max(0, Math.min(n-1, Math.round((vbX-x0)/(x1-x0)*(n-1))));
+      let v=values[i];
+      if(v==null){ for(let k=1;k<n;k++){ if(values[i-k]!=null){i-=k;v=values[i];break;} if(i+k<n&&values[i+k]!=null){i+=k;v=values[i];break;} } }
+      if(v==null) return;
+      const gx=X(i), gy=Y(v), wr=wrap.getBoundingClientRect();
+      guide.setAttribute("x1",gx); guide.setAttribute("x2",gx); guide.style.visibility="visible";
+      dot.setAttribute("cx",gx); dot.setAttribute("cy",gy); dot.style.visibility="visible";
+      tip.innerHTML=`<b>${esc(ts[i]||("#"+i))}</b>value : ${v}`;
+      tip.style.left=(rect.left + gx/W*rect.width - wr.left)+"px";
+      tip.style.top =(rect.top  + gy/H*rect.height - wr.top)+"px";
+      tip.style.visibility="visible";
+    });
+    svg.addEventListener("mouseleave", ()=>{ guide.style.visibility="hidden"; dot.style.visibility="hidden"; tip.style.visibility="hidden"; });
+  });
+}
+function bandPill(band){
+  const map={normal:["ok","Healthy"],watch:["medium","Watch"],warning:["high","Warning"],critical:["critical","Critical"]};
+  const [c,l]=map[band]||["low",band]; return badge(c,l);
+}
+async function openEquipment(tag){
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page==="equipment"));
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("show",s.id==="page-detail"));
+  $("#pg-title").textContent = tag; $("#pg-sub").textContent = "Loading…";
+  $("#detail-body").innerHTML = `<div class="empty">Loading…</div>`;
+  const d = await api("/equipment/"+encodeURIComponent(tag));
+  const a=d.analysis, eq=d.equipment, snap=d.snapshot||[], series=d.series||{};
+  $("#pg-sub").textContent = pretty(eq.type)+" · "+eq.area+" · "+eq.criticality+" criticality";
+  const peak = a.driver ? Math.abs(a.driver.z) : (snap.reduce((m,r)=>Math.max(m,Math.abs(r.z)),0)||0);
+  const steps=(a.recommendations||[]).map(s=>`<li>${esc(s)}</li>`).join("");
+  const metrics = Object.keys(series).sort((x,y)=>{
+    const ax=(snap.find(s=>s.metric===x)||{}).band==="abnormal"?1:0;
+    const ay=(snap.find(s=>s.metric===y)||{}).band==="abnormal"?1:0; return ay-ax;
+  }).slice(0,4);
+  const charts = metrics.map(m=>{
+    const ab=(snap.find(s=>s.metric===m)||{}).band==="abnormal";
+    return `<div class="chartbox"><div class="cl"><b>${pretty(m)}</b><span>baseline ${series[m].baseline}</span></div>
+      ${lineChart(series[m], ab?"#dc2626":"#2563eb")}</div>`;
+  }).join("");
+  $("#detail-body").innerHTML = `
+    <div class="badges-row">
+      <div class="pill">Status ${bandPill(a.band)}</div>
+      <div class="pill">Risk ${a.band==="normal"?badge("ok","Healthy"):badge(a.risk.level,a.risk.level)}</div>
+      <div class="pill">RUL <b>${a.rul_days!=null?"~"+a.rul_days+"d":"—"}</b></div>
+      <div class="pill">To fail limit <b>${a.driver?Math.round(a.driver.frac*100)+"%":"—"}</b></div>
+      <button class="btn" id="ask-assistant" style="margin-left:auto">Ask the assistant</button>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Current signal snapshot</h2></div>
+      <table class="sig"><thead><tr><th>Metric</th><th>Value</th><th>Baseline</th><th>z-score</th><th>Fail limit</th><th>Band</th></tr></thead>
+      <tbody>${snap.map(r=>`<tr><td>${pretty(r.metric)}</td><td>${r.value}</td><td class="mut">${r.baseline}</td><td>${r.z}</td><td class="mut">${r.limit}</td>
+        <td>${r.band==="abnormal"?badge("critical","abnormal"):badge("normal","normal")}</td></tr>`).join("")}</tbody></table></div>
+    ${charts?`<div class="panel"><div class="panel-h"><h2>Sensor trends</h2></div><div class="charts">${charts}</div></div>`:""}
+    <div class="panel"><div class="panel-h"><h2>Latest diagnosis</h2></div><div class="up">
+      ${a.fault?`<div><b>${esc(a.fault)}</b></div><div class="mt8">Root cause: ${esc(a.root_cause)}</div>`:`<div class="muted">Operating within normal limits. Continue routine monitoring.</div>`}
+      ${a.delay_note?`<div class="mt8 muted">${esc(a.delay_note)}</div>`:""}
+      ${a.spare_note?`<div class="procure mt8">${esc(a.spare_note)}</div>`:""}
+      ${steps?`<div class="mt8"><b>Recommended actions</b><ol style="padding-left:20px">${steps}</ol></div>`:""}
+      ${(a.learned||[]).length?`<div class="src mt8" style="border-top-style:solid">Learned from engineer feedback: ${a.learned.map(esc).join(" · ")}</div>`:""}
+      ${(a.sources||[]).length?`<div class="src mt8">Sources: ${a.sources.map(esc).join(" · ")}</div>`:""}
+    </div></div>
+    <div class="panel"><div class="panel-h"><h2>Engineer feedback</h2></div><div class="up">
+      <label class="lbl">Correction / observation</label>
+      <textarea id="fb-corr" placeholder="What was actually found on inspection?"></textarea>
+      <label class="lbl">Outcome</label>
+      <textarea id="fb-out" placeholder="e.g. Replaced impeller; vibration normalised"></textarea>
+      <button class="btn" id="fb-submit">Submit feedback</button>
+      <span id="fb-msg" class="muted" style="margin-left:10px"></span>
+    </div></div>`;
+  wireCharts($("#detail-body"));
+  $("#ask-assistant").onclick = () => { toggleChat(true); $("#q").value = "What's the status of "+tag+"?"; $("#q").focus(); };
+  $("#fb-submit").onclick = async () => {
+    const corr=$("#fb-corr").value.trim(); if(!corr){ $("#fb-msg").textContent="Add an observation first."; return; }
+    const out=$("#fb-out").value.trim();
+    const r = await api("/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:corr, outcome:out||null, tag})});
+    $("#fb-msg").textContent = r.ok ? "Logged — see it in the Audit trail." : "Could not log feedback.";
+    if(r.ok){ $("#fb-corr").value=""; $("#fb-out").value=""; }
+  };
+}
+$("#detail-back").onclick = () => go("equipment");
+
+/* ---------- chat ---------- */
+function bubble(text, who, lab){
+  const d = document.createElement("div"); d.className = "msg "+who;
+  if(lab){ const s=document.createElement("span"); s.className="lab"; s.textContent=lab; d.appendChild(s); }
+  d.appendChild(document.createTextNode(text));
+  $("#log").appendChild(d); $("#log").scrollTop = $("#log").scrollHeight;
+}
+async function send(text){
+  const q = (text!=null?text:$("#q").value).trim(); if(!q) return;
+  $("#q").value=""; bubble(q,"me");
+  const t = document.createElement("div"); t.className="typing"; t.textContent="Synthesising…";
+  $("#log").appendChild(t); $("#log").scrollTop = $("#log").scrollHeight;
+  try{
+    const d = await api("/query",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({query:q, thread_id:THREAD})});
+    t.remove();
+    const lab = d.tag || (d.intent||"").toUpperCase();
+    bubble(d.answer || JSON.stringify(d), "bot", lab);
+    // refresh dashboard data quietly so badges stay in sync
+    if($("#page-dashboard").classList.contains("show")) loaders.dashboard();
+  }catch(e){ t.remove(); bubble("Something went wrong reaching the service. Try again.","bot"); }
+}
+function buildChips(){
+  const flagged = FLEET.filter(m=>m.band!=="normal");
+  const top = flagged[0] ? flagged[0].tag : (FLEET[0] && FLEET[0].tag);
+  const chips = [];
+  if(top) chips.push("What's wrong with "+top+"?");
+  chips.push("Which machines need attention this week?");
+  chips.push("Which spares should I order now?");
+  $("#chips").innerHTML = chips.map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>send(c.textContent));
+}
+function welcome(){
+  bubble("Ask me about any machine, request a priority list, or check which spares to order. I diagnose faults, estimate remaining life, weigh risk, and cite my sources.","bot","Wizard");
+}
+function newChat(){
+  THREAD = "web-" + Math.random().toString(36).slice(2);   // fresh server-side session (clears focus)
+  $("#log").innerHTML = "";
+  welcome();
+  buildChips();
+  $("#q").value = ""; $("#q").focus();
+}
+function toggleChat(open){
+  const c = $("#chat"); const show = open!=null?open:!c.classList.contains("show");
+  c.classList.toggle("show",show);
+  if(show){ buildChips(); $("#q").focus(); $("#fab-badge").style.display="none"; }
+}
+$("#fab").onclick = () => toggleChat();
+$("#chat-close").onclick = () => toggleChat(false);
+$("#chat-new").onclick = newChat;
+$("#send").onclick = () => send();
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") send(); });
+
+/* ---------- sidebar: collapse + drag-to-resize ---------- */
+const SIDE_MIN = 180, SIDE_MAX = 420, SIDE_DEF = 244;
+function setSideWidth(px){
+  px = Math.max(SIDE_MIN, Math.min(SIDE_MAX, px));
+  document.documentElement.style.setProperty("--side-w", px + "px");
+  try{ localStorage.setItem("mw_side_w", px); }catch(e){}
+}
+function toggleCollapse(force){
+  const app = $("#app");
+  const collapsed = force!=null ? force : !app.classList.contains("collapsed");
+  app.classList.toggle("collapsed", collapsed);
+  try{ localStorage.setItem("mw_side_collapsed", collapsed ? "1" : "0"); }catch(e){}
+}
+$("#collapse").onclick = () => toggleCollapse();
+$(".brand .logo").onclick = () => { if($("#app").classList.contains("collapsed")) toggleCollapse(false); };
+
+(function initSidebar(){
+  let w = SIDE_DEF, c = false;
+  try{ w = parseInt(localStorage.getItem("mw_side_w")) || SIDE_DEF;
+       c = localStorage.getItem("mw_side_collapsed") === "1"; }catch(e){}
+  setSideWidth(w);
+  if(c) $("#app").classList.add("collapsed");
+})();
+
+(function dragResize(){
+  const r = $("#resizer"), app = $("#app");
+  let dragging = false;
+  const onMove = e => { if(dragging) setSideWidth(e.clientX); };
+  const onUp = () => { if(dragging){ dragging=false; app.classList.remove("resizing");
+                       document.removeEventListener("mousemove",onMove); document.removeEventListener("mouseup",onUp);} };
+  r.addEventListener("mousedown", e => {
+    if(app.classList.contains("collapsed")) return;
+    e.preventDefault(); dragging = true; app.classList.add("resizing");
+    document.addEventListener("mousemove", onMove); document.addEventListener("mouseup", onUp);
+  });
+  r.addEventListener("dblclick", () => setSideWidth(SIDE_DEF));   // double-click resets width
+})();
+
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+$("#eq-search").addEventListener("input", e=>renderEquipment(e.target.value));
+$("#repo-search").addEventListener("input", renderRepo);
+["#repo-status","#repo-uploader","#repo-sort"].forEach(s=>$(s).addEventListener("change", renderRepo));
+$("#up-btn").onclick = async () => {
+  const f = $("#file").files[0]; if(!f){ alert("Choose a CSV first"); return; }
+  const fd = new FormData(); fd.append("file", f);
+  const d = await api("/upload",{method:"POST",body:fd});
+  const m = $("#mapout"); m.style.display="block";
+  m.textContent = "Uploaded "+d.filename+"  ("+d.bytes+" bytes"+(d.rows?(", "+d.rows+" rows"):"")+(d.deduped?", already on file":"")+")\n"
+    + (d.column_mapping ? "\nColumn mapping (messy header → canonical field):\n"+JSON.stringify(d.column_mapping,null,2) : "");
+};
+
+/* ---------- boot ---------- */
+(async function init(){
+  const r = await fetch("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email:"engineer@plant.io",password:"engineer123"})});
+  const d = await r.json(); TOKEN = d.token;
+  $("#who-name").textContent = d.email.split("@")[0].replace(/\b\w/g,c=>c.toUpperCase());
+  $("#who-role").textContent = cap(d.role);
+  $("#who-av").textContent = d.email.slice(0,2).toUpperCase();
+  buildNav();
+  await loaders.dashboard();
+  welcome();
+})();
+</script>
+</body>
+</html>

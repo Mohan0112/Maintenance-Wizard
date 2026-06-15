@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pandas
+numpy
+scikit-learn
+sqlalchemy
+# Optional — enables LLM phrasing via Portkey (otherwise the deterministic template is used):
+# langchain-openai

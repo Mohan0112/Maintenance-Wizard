@@ -1,0 +1,11 @@
+Work Order,Date,Asset Tag,Type,Findings,Parts Replaced,Technician,Hours
+WO-5521,2025-11-15,CAST-MTR-02,Corrective,Bearing degradation from lubrication loss,"DE bearing 6312, grease",R. Mehta,6.0
+WO-5560,2026-01-21,CR-GBX-02,Predictive,Metal particles in oil; early gear wear,Gear oil ISO VG320,S. Iyer,3.5
+WO-5588,2026-02-10,HSM-HYD-03,Corrective,Low system pressure; relief valve drift,"Relief valve, seal kit",A. Khan,4.0
+WO-5601,2026-03-04,BF-PMP-07,Corrective,Cavitation; suction strainer choked,"Impeller, strainer",P. Rao,5.5
+WO-5455,2025-10-01,SNT-FAN-04,Corrective,Imbalance from dust deposit on impeller,Balancing weights,R. Mehta,3.0
+WO-5612,2026-03-23,HSM-MTR-07,Preventive,Cooling passages cleaned; thermography taken,Air filter,S. Iyer,2.0
+WO-5630,2026-04-02,BF-BLW-01,Predictive,Lube oil pressure trending down; pump wear,—,A. Khan,1.5
+WO-5301,2025-08-12,CAST-PMP-01,Corrective,Gland seal weep,Mechanical seal,P. Rao,2.5
+WO-5410,2025-09-18,CR-MTR-05,Preventive,Routine greasing; readings normal,Grease,R. Mehta,1.0
+WO-5478,2025-10-30,BF-CMP-02,Preventive,Filter change; vibration normal,Inlet filter,S. Iyer,1.5

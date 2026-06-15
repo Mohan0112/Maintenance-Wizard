@@ -1,0 +1,15 @@
+Asset Tag,Equipment Type,Area,Criticality,Rated Power (kW),Install Date
+CAST-MTR-02,ac_motor,Caster,high,200,2018-03-11
+CAST-PMP-01,centrifugal_pump,Caster,high,110,2019-07-02
+HSM-MTR-07,ac_motor,Hot Strip Mill,critical,560,2016-11-20
+HSM-HYD-03,hydraulic_unit,Hot Strip Mill,high,90,2020-01-15
+BF-BLW-01,blower,Blast Furnace,critical,315,2015-09-09
+BF-CMP-02,compressor,Blast Furnace,high,250,2019-02-28
+SNT-FAN-04,id_fan,Sinter Plant,medium,75,2017-06-18
+SNT-CNV-01,conveyor,Sinter Plant,low,30,2021-04-05
+CR-MTR-05,ac_motor,Cold Rolling,medium,132,2020-08-22
+CR-GBX-02,gearbox,Cold Rolling,high,160,2017-12-01
+UTL-PMP-03,centrifugal_pump,Utilities,medium,55,2022-03-30
+UTL-CMP-01,compressor,Utilities,low,90,2019-10-10
+BF-PMP-07,centrifugal_pump,Blast Furnace,high,160,2018-05-14
+HSM-FAN-09,id_fan,Hot Strip Mill,medium,90,2021-01-19

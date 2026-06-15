@@ -1,0 +1,13 @@
+Part No,Description,Compatible Equipment Type,Stock Qty,Reorder Level,Lead Time (days),Unit Cost (USD)
+BRG-6312,DE bearing 6312 (AC motor),ac_motor,4,2,3,145
+BRG-6314,Bearing 6314 (blower),blower,1,1,7,220
+GBX-BRG-01,Gearbox bearing set,gearbox,0,1,21,980
+HYD-SEAL-KT,Hydraulic seal kit,hydraulic_unit,2,1,5,310
+HYD-RV-200,Relief valve 200 bar,hydraulic_unit,0,1,14,540
+PMP-IMP-160,Pump impeller 160kW,centrifugal_pump,1,1,18,1250
+PMP-SEAL,Mechanical seal (pump),centrifugal_pump,5,2,4,190
+FAN-BAL-KT,Fan balancing weight kit,id_fan,3,1,2,85
+LUBE-PMP-01,Lube oil pump (blower),blower,0,1,12,760
+OIL-VG320,Gear oil ISO VG320 (20L),gearbox,8,3,2,70
+FILT-INLET,Compressor inlet filter,compressor,6,2,3,60
+GREASE-EP2,EP2 grease cartridge,ac_motor,20,5,1,12
